@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ROCK PAPER SCISSORS // DELUXE</title>
+
+<!-- Retro pixel display font for headings + a chunky terminal font for body text -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   ROCK PAPER SCISSORS DELUXE — RETRO ARCADE CABINET THEME
+   ========================================================================== */
+
+:root{
+  --bg-void:      #060213;
+  --bg-panel:     #120a2b;
+  --bg-panel-2:   #1a0f3d;
+  --neon-pink:    #ff2e93;
+  --neon-cyan:    #00fff5;
+  --neon-yellow:  #ffe700;
+  --neon-purple:  #b026ff;
+  --neon-green:   #39ff88;
+  --neon-red:     #ff3860;
+  --grid-line:    rgba(0, 255, 245, 0.07);
+  --text-dim:     #8a7fc0;
+  --font-display: 'Press Start 2P', cursive;
+  --font-body:    'VT323', monospace;
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  background: var(--bg-void);
+  color:#eae6ff;
+  font-family: var(--font-body);
+  overflow-x:hidden;
+}
+
+/* Moving neon grid backdrop, like a synthwave horizon */
+body::before{
+  content:"";
+  position: fixed;
+  inset:0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 42px 42px;
+  animation: gridScroll 6s linear infinite;
+  z-index:-2;
+  pointer-events:none;
+}
+
+/* Soft vignette + CRT scanlines over everything */
+body::after{
+  content:"";
+  position: fixed;
+  inset:0;
+  background:
+    repeating-linear-gradient( rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.18) 3px, rgba(0,0,0,0) 4px),
+    radial-gradient(ellipse at center, rgba(6,2,19,0) 45%, rgba(6,2,19,0.9) 100%);
+  z-index: 999;
+  pointer-events:none;
+}
+
+@keyframes gridScroll{
+  from{ background-position: 0 0, 0 0; }
+  to{ background-position: 42px 42px, 42px 42px; }
+}
+
+::selection{ background: var(--neon-pink); color:#060213; }
+
+/* ---------- Layout shell: the arcade cabinet ---------- */
+.cabinet{
+  max-width: 880px;
+  margin: 18px auto;
+  padding: 18px 18px 28px;
+  position:relative;
+  z-index:1;
+}
+
+.marquee{
+  text-align:center;
+  padding: 22px 10px 18px;
+  position:relative;
+}
+
+.marquee h1{
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 5vw, 2.6rem);
+  margin:0;
+  line-height:1.5;
+  letter-spacing: 2px;
+  color:#fff;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px var(--neon-cyan),
+    0 0 28px var(--neon-cyan),
+    0 0 46px var(--neon-purple);
+  animation: flicker 4.2s infinite;
+}
+
+.marquee .sub{
+  font-family: var(--font-display);
+  font-size: clamp(.8rem, 3vw, 1.15rem);
+  color: var(--neon-pink);
+  text-shadow: 0 0 6px var(--neon-pink), 0 0 18px var(--neon-pink);
+  display:block;
+  margin-top: 10px;
+  letter-spacing: 4px;
+}
+
+@keyframes flicker{
+  0%, 19%, 21%, 23%, 54%, 56%, 100%{ opacity:1; }
+  20%, 22%, 55%{ opacity:.72; }
+}
+
+.coin-note{
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  color: var(--neon-yellow);
+  text-align:center;
+  letter-spacing:1px;
+  animation: blink 1.4s steps(1) infinite;
+  margin-top:6px;
+}
+@keyframes blink{ 50%{ opacity:0; } }
+
+/* ---------- Tab navigation ---------- */
+.tabs{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin: 18px 0 20px;
+}
+
+.tab-btn{
+  font-family: var(--font-display);
+  font-size: .62rem;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--neon-cyan);
+  background: var(--bg-panel);
+  color: var(--neon-cyan);
+  cursor:pointer;
+  letter-spacing:1px;
+  transition: all .15s ease;
+  box-shadow: 0 0 8px rgba(0,255,245,.25) inset, 0 0 10px rgba(0,255,245,.15);
+}
+.tab-btn:hover{ transform: translateY(-2px); box-shadow: 0 0 16px var(--neon-cyan); }
+.tab-btn.active{
+  background: var(--neon-cyan);
+  color: var(--bg-void);
+  box-shadow: 0 0 22px var(--neon-cyan), 0 0 44px var(--neon-cyan);
+}
+
+/* ---------- Generic panel / screen ---------- */
+.screen{
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+  border: 2px solid var(--neon-purple);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 0 24px rgba(176,38,255,.25), inset 0 0 40px rgba(176,38,255,.06);
+  position:relative;
+  animation: panelIn .35s ease;
+}
+@keyframes panelIn{ from{ opacity:0; transform: translateY(8px); } to{ opacity:1; transform:none; } }
+
+.hidden{ display:none !important; }
+
+h2.section-title{
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px var(--neon-yellow);
+  margin: 0 0 18px;
+  text-align:center;
+  letter-spacing:1px;
+}
+
+/* ---------- Setup controls ---------- */
+.setting-block{ margin-bottom: 22px; }
+.setting-block > label{
+  display:block;
+  font-family: var(--font-display);
+  font-size:.65rem;
+  color: var(--neon-cyan);
+  margin-bottom:10px;
+  letter-spacing:1px;
+}
+
+.choice-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.pill-btn{
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 2px solid var(--neon-purple);
+  background: transparent;
+  color: #d9c9ff;
+  cursor:pointer;
+  transition: all .15s ease;
+  min-width: 110px;
+}
+.pill-btn:hover{ border-color: var(--neon-pink); color:#fff; }
+.pill-btn.selected{
+  background: var(--neon-purple);
+  color:#fff;
+  box-shadow: 0 0 18px var(--neon-purple);
+  border-color: var(--neon-purple);
+}
+
+.start-btn{
+  display:block;
+  margin: 24px auto 4px;
+  font-family: var(--font-display);
+  font-size: .85rem;
+  padding: 16px 30px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+  color:#fff;
+  cursor:pointer;
+  letter-spacing:1px;
+  box-shadow: 0 0 24px rgba(255,46,147,.55);
+  animation: pulseGlow 1.6s ease-in-out infinite;
+}
+.start-btn:hover{ transform: scale(1.04); }
+@keyframes pulseGlow{
+  0%,100%{ box-shadow: 0 0 16px rgba(255,46,147,.45); }
+  50%{ box-shadow: 0 0 34px rgba(255,46,147,.85); }
+}
+
+/* ---------- Match scoreboard ---------- */
+.scoreboard{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-size:.62rem;
+}
+.scoreboard .round-tag{
+  color: var(--neon-yellow);
+  text-shadow: 0 0 6px var(--neon-yellow);
+}
+.score-pills{ display:flex; gap:10px; }
+.score-pill{
+  padding:8px 10px;
+  border-radius:8px;
+  text-align:center;
+  min-width: 62px;
+}
+.score-pill.win{ background: rgba(57,255,136,.12); color: var(--neon-green); border:1px solid var(--neon-green); }
+.score-pill.lose{ background: rgba(255,56,96,.12); color: var(--neon-red); border:1px solid var(--neon-red); }
+.score-pill.draw{ background: rgba(255,231,0,.12); color: var(--neon-yellow); border:1px solid var(--neon-yellow); }
+.score-pill .num{ display:block; font-size: 1rem; margin-top:4px; }
+
+.streak-line{
+  text-align:center;
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+.streak-line b{ color: var(--neon-cyan); }
+
+/* ---------- Battle arena ---------- */
+.arena{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap: 18px;
+  margin: 20px 0;
+  flex-wrap:wrap;
+}
+
+.combatant{
+  width: 130px;
+  height: 130px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, rgba(0,255,245,.12), rgba(0,0,0,0) 70%), #0b0620;
+  border: 3px solid var(--neon-cyan);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 4rem;
+  box-shadow: 0 0 20px rgba(0,255,245,.35), inset 0 0 24px rgba(0,255,245,.08);
+  position:relative;
+  transition: transform .15s ease;
+}
+.combatant.player{ border-color: var(--neon-pink); box-shadow: 0 0 20px rgba(255,46,147,.35), inset 0 0 24px rgba(255,46,147,.08); }
+.combatant .label{
+  position:absolute;
+  bottom:-26px;
+  left:0; right:0;
+  text-align:center;
+  font-family: var(--font-display);
+  font-size:.55rem;
+  color: var(--text-dim);
+  letter-spacing:1px;
+}
+.combatant .icon{ animation: idleBob 2.2s ease-in-out infinite; }
+@keyframes idleBob{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-6px); } }
+
+.combatant.shaking .icon{ animation: shakeMove .3s ease-in-out infinite; }
+@keyframes shakeMove{
+  0%,100%{ transform: rotate(0deg) translateY(0); }
+  25%{ transform: rotate(-12deg) translateY(-4px); }
+  75%{ transform: rotate(12deg) translateY(-4px); }
+}
+
+.combatant.reveal-win{ animation: winPop .55s ease; border-color: var(--neon-green); box-shadow: 0 0 30px var(--neon-green); }
+.combatant.reveal-lose{ animation: loseShake .45s ease; border-color: var(--neon-red); box-shadow: 0 0 30px var(--neon-red); opacity:.7; }
+.combatant.reveal-draw{ border-color: var(--neon-yellow); box-shadow: 0 0 30px var(--neon-yellow); }
+
+@keyframes winPop{
+  0%{ transform: scale(1); }
+  40%{ transform: scale(1.25) rotate(-6deg); }
+  70%{ transform: scale(1.1) rotate(4deg); }
+  100%{ transform: scale(1.12); }
+}
+@keyframes loseShake{
+  0%,100%{ transform: translateX(0); }
+  25%{ transform: translateX(-8px); }
+  75%{ transform: translateX(8px); }
+}
+
+.vs-tag{
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 10px var(--neon-yellow);
+}
+
+/* Countdown overlay text, big and centered above the arena */
+.countdown-tag{
+  text-align:center;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 6vw, 2.2rem);
+  min-height: 52px;
+  color:#fff;
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 26px var(--neon-cyan);
+  margin: 6px 0 8px;
+}
+.countdown-tag.pop{ animation: countPop .5s ease; }
+@keyframes countPop{
+  0%{ transform: scale(.4); opacity:0; }
+  50%{ transform: scale(1.15); opacity:1; }
+  100%{ transform: scale(1); opacity:1; }
+}
+
+/* Result banner */
+.result-banner{
+  text-align:center;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4.4vw, 1.6rem);
+  padding: 14px;
+  border-radius: 10px;
+  margin: 10px 0 6px;
+  letter-spacing:1px;
+  animation: bannerIn .4s ease;
+}
+@keyframes bannerIn{ from{ transform: scale(.7); opacity:0;} to{ transform:none; opacity:1;} }
+.result-banner.win{ color: var(--neon-green); text-shadow: 0 0 14px var(--neon-green); }
+.result-banner.lose{ color: var(--neon-red); text-shadow: 0 0 14px var(--neon-red); }
+.result-banner.draw{ color: var(--neon-yellow); text-shadow: 0 0 14px var(--neon-yellow); }
+
+/* Screen flash effect on result */
+.flash-layer{
+  position: fixed;
+  inset:0;
+  pointer-events:none;
+  z-index: 500;
+  opacity:0;
+}
+.flash-layer.go{ animation: flashOut .5s ease forwards; }
+.flash-layer.win{ background: radial-gradient(circle, rgba(57,255,136,.35), transparent 70%); }
+.flash-layer.lose{ background: radial-gradient(circle, rgba(255,56,96,.35), transparent 70%); }
+.flash-layer.draw{ background: radial-gradient(circle, rgba(255,231,0,.3), transparent 70%); }
+@keyframes flashOut{ 0%{ opacity:1;} 100%{ opacity:0;} }
+
+/* Confetti particles for wins */
+.confetti-piece{
+  position: fixed;
+  top:-10px;
+  width:8px; height:8px;
+  z-index: 501;
+  pointer-events:none;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  to{ transform: translateY(105vh) rotate(600deg); opacity:.2; }
+}
+
+/* Player move buttons */
+.move-buttons{
+  display:flex;
+  gap: 14px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top: 18px;
+}
+
+.move-btn{
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  font-size: 2.4rem;
+  background: var(--bg-panel-2);
+  border: 3px solid var(--neon-cyan);
+  color:#fff;
+  cursor:pointer;
+  box-shadow: 0 0 14px rgba(0,255,245,.35);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.move-btn:hover:not(:disabled){ transform: translateY(-4px) scale(1.06); box-shadow: 0 0 26px var(--neon-cyan); }
+.move-btn:active:not(:disabled){ transform: scale(.94); }
+.move-btn:disabled{ opacity:.3; cursor:not-allowed; filter: grayscale(.5); }
+
+.next-round-btn{
+  display:block;
+  margin: 18px auto 0;
+  font-family: var(--font-display);
+  font-size:.7rem;
+  padding: 12px 22px;
+  border-radius:10px;
+  border:2px solid var(--neon-green);
+  background: transparent;
+  color: var(--neon-green);
+  cursor:pointer;
+  box-shadow: 0 0 12px rgba(57,255,136,.3);
+}
+.next-round-btn:hover{ box-shadow: 0 0 22px var(--neon-green); }
+
+/* Match-over modal */
+.modal-overlay{
+  position: fixed;
+  inset:0;
+  background: rgba(3,1,10,.82);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index: 600;
+  padding: 16px;
+}
+.modal-box{
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+  border: 3px solid var(--neon-yellow);
+  border-radius: 16px;
+  padding: 30px 24px;
+  max-width: 420px;
+  width:100%;
+  text-align:center;
+  box-shadow: 0 0 40px rgba(255,231,0,.4);
+  animation: panelIn .3s ease;
+}
+.modal-box h3{
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 12px var(--neon-yellow);
+  margin: 0 0 14px;
+}
+.modal-box p{ font-size: 1.3rem; color:#d9c9ff; margin: 6px 0 20px; }
+.modal-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+/* ---------- Stats tab ---------- */
+.stats-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat-card{
+  background: var(--bg-panel-2);
+  border: 2px solid var(--neon-cyan);
+  border-radius: 12px;
+  padding: 16px;
+  text-align:center;
+  box-shadow: 0 0 12px rgba(0,255,245,.2);
+}
+.stat-card .val{
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink);
+  margin-bottom: 8px;
+}
+.stat-card .lbl{ font-size: 1rem; color: var(--text-dim); letter-spacing:.5px; }
+
+.reset-btn{
+  display:block;
+  margin: 10px auto 0;
+  font-family: var(--font-display);
+  font-size:.6rem;
+  padding: 12px 18px;
+  border-radius:10px;
+  border:2px solid var(--neon-red);
+  background: transparent;
+  color: var(--neon-red);
+  cursor:pointer;
+}
+.reset-btn:hover{ background: var(--neon-red); color:#fff; box-shadow: 0 0 18px var(--neon-red); }
+
+/* ---------- History tab ---------- */
+.history-list{
+  list-style:none;
+  margin:0; padding:0;
+  max-height: 420px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.history-list li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding: 10px 12px;
+  background: var(--bg-panel-2);
+  border-left: 4px solid var(--neon-purple);
+  border-radius: 6px;
+  font-size: 1.1rem;
+  flex-wrap:wrap;
+}
+.history-list li.win{ border-left-color: var(--neon-green); }
+.history-list li.lose{ border-left-color: var(--neon-red); }
+.history-list li.draw{ border-left-color: var(--neon-yellow); }
+.history-list .h-round{ color: var(--text-dim); min-width: 70px; }
+.history-list .h-moves{ flex:1; text-align:center; }
+.history-list .h-result{ font-family: var(--font-display); font-size:.55rem; }
+.history-list .h-result.win{ color: var(--neon-green); }
+.history-list .h-result.lose{ color: var(--neon-red); }
+.history-list .h-result.draw{ color: var(--neon-yellow); }
+.empty-note{ text-align:center; color: var(--text-dim); font-size:1.2rem; padding: 20px 0; }
+
+/* ---------- Help tab ---------- */
+.help-section{ margin-bottom: 22px; }
+.help-section h3{
+  font-family: var(--font-display);
+  font-size:.75rem;
+  color: var(--neon-cyan);
+  margin-bottom:10px;
+  text-shadow: 0 0 6px var(--neon-cyan);
+}
+.help-section p, .help-section li{ font-size: 1.2rem; line-height:1.5; color:#d9c9ff; }
+.help-section ul{ padding-left: 22px; }
+
+footer{
+  text-align:center;
+  color: var(--text-dim);
+  font-size: 1rem;
+  margin-top: 20px;
+  letter-spacing:1px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 560px){
+  .combatant{ width:100px; height:100px; font-size:3rem; }
+  .move-btn{ width:76px; height:76px; font-size:1.9rem; }
+  .cabinet{ padding: 12px; }
+  .screen{ padding:16px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="flash-layer" id="flashLayer"></div>
+
+<div class="cabinet">
+
+  <div class="marquee">
+    <h1>ROCK · PAPER · SCISSORS<span class="sub">DELUXE</span></h1>
+    <div class="coin-note">◆ INSERT SKILL TO CONTINUE ◆</div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="game">🎮 PLAY</button>
+    <button class="tab-btn" data-tab="stats">🏆 STATS</button>
+    <button class="tab-btn" data-tab="history">📜 HISTORY</button>
+    <button class="tab-btn" data-tab="help">❓ HELP</button>
+  </nav>
+
+  <!-- =================== GAME TAB =================== -->
+  <section class="screen" id="tab-game">
+
+    <!-- Setup panel: shown before a match starts -->
+    <div id="setupPanel">
+      <h2 class="section-title">CHOOSE YOUR CHALLENGE</h2>
+
+      <div class="setting-block">
+        <label>DIFFICULTY</label>
+        <div class="choice-row" id="difficultyRow">
+          <button class="pill-btn selected" data-diff="easy">Easy</button>
+          <button class="pill-btn" data-diff="medium">Medium</button>
+          <button class="pill-btn" data-diff="hard">Hard</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <label>MATCH LENGTH</label>
+        <div class="choice-row" id="roundsRow">
+          <button class="pill-btn selected" data-rounds="3">Best of 3</button>
+          <button class="pill-btn" data-rounds="5">Best of 5</button>
+          <button class="pill-btn" data-rounds="7">Best of 7</button>
+        </div>
+      </div>
+
+      <button class="start-btn" id="startMatchBtn">▶ START MATCH</button>
+    </div>
+
+    <!-- Match panel: shown during an active match -->
+    <div id="matchPanel" class="hidden">
+      <div class="scoreboard">
+        <div class="round-tag" id="roundTag">ROUND 1 / 3</div>
+        <div class="score-pills">
+          <div class="score-pill win">WINS<span class="num" id="pWins">0</span></div>
+          <div class="score-pill lose">LOSS<span class="num" id="pLosses">0</span></div>
+          <div class="score-pill draw">DRAW<span class="num" id="pDraws">0</span></div>
+        </div>
+      </div>
+
+      <div class="streak-line">
+        🔥 Current Streak: <b id="curStreak">0</b> &nbsp;|&nbsp; 🏆 Best Streak: <b id="bestStreakLive">0</b>
+      </div>
+
+      <div class="countdown-tag" id="countdownTag"></div>
+
+      <div class="arena">
+        <div class="combatant player" id="playerBox">
+          <span class="icon" id="playerIcon">❔</span>
+          <span class="label">YOU</span>
+        </div>
+        <div class="vs-tag">VS</div>
+        <div class="combatant" id="computerBox">
+          <span class="icon" id="computerIcon">❔</span>
+          <span class="label">CPU</span>
+        </div>
+      </div>
+
+      <div id="resultBannerWrap"></div>
+
+      <div class="move-buttons">
+        <button class="move-btn" data-move="rock" title="Rock">✊</button>
+        <button class="move-btn" data-move="paper" title="Paper">🖐</button>
+        <button class="move-btn" data-move="scissors" title="Scissors">✌</button>
+      </div>
+
+      <button class="next-round-btn hidden" id="nextRoundBtn">NEXT ROUND ▶</button>
+    </div>
+  </section>
+
+  <!-- =================== STATS TAB =================== -->
+  <section class="screen hidden" id="tab-stats">
+    <h2 class="section-title">SCOREBOARD OF LEGEND</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="val" id="statMatches">0</div><div class="lbl">Matches Played</div></div>
+      <div class="stat-card"><div class="val" id="statMatchWins">0</div><div class="lbl">Matches Won</div></div>
+      <div class="stat-card"><div class="val" id="statWinRate">0%</div><div class="lbl">Win Rate</div></div>
+      <div class="stat-card"><div class="val" id="statBestStreak">0</div><div class="lbl">Longest Win Streak</div></div>
+    </div>
+    <button class="reset-btn" id="resetStatsBtn">⟲ RESET STATISTICS</button>
+  </section>
+
+  <!-- =================== HISTORY TAB =================== -->
+  <section class="screen hidden" id="tab-history">
+    <h2 class="section-title">MATCH HISTORY LOG</h2>
+    <ul class="history-list" id="historyList">
+      <li class="empty-note" style="border:none;">No rounds played yet this session. Start a match!</li>
+    </ul>
+  </section>
+
+  <!-- =================== HELP TAB =================== -->
+  <section class="screen hidden" id="tab-help">
+    <h2 class="section-title">INFO &amp; HELP</h2>
+
+    <div class="help-section">
+      <h3>▸ THE RULES</h3>
+      <p>Rock, Paper, Scissors is a hand-game played in one-round showdowns. Rock crushes Scissors, Scissors cuts Paper, and Paper covers Rock. If both players pick the same move, the round is a Draw. Pick your move each round and see if you can out-think the machine.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>▸ DIFFICULTY LEVELS</h3>
+      <ul>
+        <li><b>Easy:</b> The computer picks Rock, Paper, or Scissors completely at random every round. No pattern to exploit — pure luck.</li>
+        <li><b>Medium:</b> The computer is usually random, but has a small chance each round of specifically countering the move you played last round. Stay a little unpredictable!</li>
+        <li><b>Hard:</b> The computer studies your last several moves, figures out your most frequent pick, and leans toward the move that beats it. Mix up your strategy to keep it guessing.</li>
+      </ul>
+    </div>
+
+    <div class="help-section">
+      <h3>▸ SCORING &amp; MATCH MODES</h3>
+      <p>Before a match you choose Best of 3, Best of 5, or Best of 7 rounds. Each round played counts toward your Wins, Losses, or Draws for that match. Draws do not end the match early — only whoever reaches the majority of decisive rounds first (e.g. 2 wins in Best of 3) wins the whole match, which is then declared automatically.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>▸ SAVED STATISTICS</h3>
+      <p>This game uses your browser's local storage to remember, even after you refresh the page: your longest win streak ever, the total number of matches you've played, and the total number of matches you've won. Nothing is sent to a server — it all stays on your device. Use the Reset Statistics button on the Stats tab to clear it.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>▸ TIPS FOR IMPROVING</h3>
+      <ul>
+        <li>Avoid repeating your last winning move — opponents (and the Hard AI) learn to punish patterns.</li>
+        <li>On Hard difficulty, deliberately break your own habits every few rounds.</li>
+        <li>Watch the Match History tab to spot patterns in your own play, and disrupt them.</li>
+        <li>Rock is the most commonly thrown move by beginners worldwide — Paper can be a strong opening bet.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Built with HTML, CSS &amp; vanilla JS · no frameworks · retro arcade edition</footer>
+</div>
+
+<!-- Match complete modal -->
+<div class="modal-overlay hidden" id="matchModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">MATCH COMPLETE</h3>
+    <p id="modalScoreLine">You won 2 - 1</p>
+    <div class="modal-actions">
+      <button class="start-btn" id="playAgainBtn" style="margin:0;">PLAY AGAIN</button>
+      <button class="pill-btn" id="changeSettingsBtn">CHANGE SETTINGS</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm reset modal -->
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal-box">
+    <h3>⚠ RESET STATISTICS?</h3>
+    <p style="font-size:1.1rem;">This will permanently erase your saved matches played, matches won, and longest win streak. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="reset-btn" id="confirmResetYes">YES, ERASE</button>
+      <button class="pill-btn" id="confirmResetNo">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   ROCK PAPER SCISSORS DELUXE — GAME LOGIC
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. STATE
+   --------------------------------------------------------------------- */
+const MOVES = ['rock', 'paper', 'scissors'];
+const MOVE_ICON = { rock: '✊', paper: '🖐', scissors: '✌' };
+// beats[a] = the move that a beats
+const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+// counters[a] = the move that beats a
+const COUNTERS = { rock: 'paper', paper: 'scissors', scissors: 'rock' };
+
+const STORAGE_KEY = 'rpsDeluxeStats_v1';
+
+let state = {
+  difficulty: 'easy',
+  totalRounds: 3,           // 3, 5, or 7
+  roundsNeededToWin: 2,      // majority
+  roundNumber: 0,
+  playerWins: 0,
+  playerLosses: 0,
+  draws: 0,
+  currentStreak: 0,
+  playerMoveHistory: [],     // moves this match, in order (for AI + history)
+  roundHistory: [],          // {round, player, computer, result}
+  roundInProgress: false,
+  matchActive: false
+};
+
+// Persistent stats (localStorage)
+let persistent = loadPersistentStats();
+
+/* ---------------------------------------------------------------------
+   2. PERSISTENCE
+   --------------------------------------------------------------------- */
+function loadPersistentStats(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return { totalMatches: 0, totalMatchWins: 0, longestStreak: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      totalMatches: parsed.totalMatches || 0,
+      totalMatchWins: parsed.totalMatchWins || 0,
+      longestStreak: parsed.longestStreak || 0
+    };
+  }catch(e){
+    return { totalMatches: 0, totalMatchWins: 0, longestStreak: 0 };
+  }
+}
+
+function savePersistentStats(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(persistent));
+  }catch(e){ /* localStorage unavailable — game still works this session */ }
+}
+
+/* ---------------------------------------------------------------------
+   3. SOUND EFFECTS (Web Audio API — no external files needed)
+   --------------------------------------------------------------------- */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = 'square', delay = 0, gainVal = 0.06){
+  try{
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = gainVal;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const startAt = ctx.currentTime + delay;
+    osc.start(startAt);
+    gain.gain.setValueAtTime(gainVal, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    osc.stop(startAt + duration + 0.02);
+  }catch(e){ /* audio not available — fail silently */ }
+}
+
+const sfx = {
+  click: () => playTone(520, 0.07, 'square'),
+  countdownTick: () => playTone(360, 0.12, 'square'),
+  shoot: () => playTone(880, 0.15, 'sawtooth'),
+  win: () => { playTone(523, .12, 'square', 0); playTone(659, .12, 'square', .12); playTone(784, .22, 'square', .24); },
+  lose: () => { playTone(300, .16, 'sawtooth', 0); playTone(220, .18, 'sawtooth', .14); playTone(140, .28, 'sawtooth', .3); },
+  draw: () => { playTone(440, .12, 'triangle', 0); playTone(440, .12, 'triangle', .14); },
+  matchWin: () => { [523,659,784,1046].forEach((f,i)=>playTone(f,.18,'square', i*.15)); },
+  matchLose: () => { [300,260,200,150].forEach((f,i)=>playTone(f,.22,'sawtooth', i*.16)); }
+};
+
+/* ---------------------------------------------------------------------
+   4. DOM REFERENCES
+   --------------------------------------------------------------------- */
+const el = {
+  tabs: document.querySelectorAll('.tab-btn'),
+  screens: {
+    game: document.getElementById('tab-game'),
+    stats: document.getElementById('tab-stats'),
+    history: document.getElementById('tab-history'),
+    help: document.getElementById('tab-help')
+  },
+  setupPanel: document.getElementById('setupPanel'),
+  matchPanel: document.getElementById('matchPanel'),
+  difficultyRow: document.getElementById('difficultyRow'),
+  roundsRow: document.getElementById('roundsRow'),
+  startMatchBtn: document.getElementById('startMatchBtn'),
+
+  roundTag: document.getElementById('roundTag'),
+  pWins: document.getElementById('pWins'),
+  pLosses: document.getElementById('pLosses'),
+  pDraws: document.getElementById('pDraws'),
+  curStreak: document.getElementById('curStreak'),
+  bestStreakLive: document.getElementById('bestStreakLive'),
+
+  countdownTag: document.getElementById('countdownTag'),
+  playerBox: document.getElementById('playerBox'),
+  computerBox: document.getElementById('computerBox'),
+  playerIcon: document.getElementById('playerIcon'),
+  computerIcon: document.getElementById('computerIcon'),
+  resultBannerWrap: document.getElementById('resultBannerWrap'),
+  moveButtons: document.querySelectorAll('.move-btn'),
+  nextRoundBtn: document.getElementById('nextRoundBtn'),
+
+  statMatches: document.getElementById('statMatches'),
+  statMatchWins: document.getElementById('statMatchWins'),
+  statWinRate: document.getElementById('statWinRate'),
+  statBestStreak: document.getElementById('statBestStreak'),
+  resetStatsBtn: document.getElementById('resetStatsBtn'),
+
+  historyList: document.getElementById('historyList'),
+
+  matchModal: document.getElementById('matchModal'),
+  modalTitle: document.getElementById('modalTitle'),
+  modalScoreLine: document.getElementById('modalScoreLine'),
+  playAgainBtn: document.getElementById('playAgainBtn'),
+  changeSettingsBtn: document.getElementById('changeSettingsBtn'),
+
+  confirmModal: document.getElementById('confirmModal'),
+  confirmResetYes: document.getElementById('confirmResetYes'),
+  confirmResetNo: document.getElementById('confirmResetNo'),
+
+  flashLayer: document.getElementById('flashLayer')
+};
+
+/* ---------------------------------------------------------------------
+   5. TAB NAVIGATION
+   --------------------------------------------------------------------- */
+el.tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    el.tabs.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    Object.values(el.screens).forEach(s => s.classList.add('hidden'));
+    el.screens[btn.dataset.tab].classList.remove('hidden');
+    if(btn.dataset.tab === 'stats') renderStats();
+    if(btn.dataset.tab === 'history') renderHistory();
+  });
+});
+
+/* ---------------------------------------------------------------------
+   6. SETUP PANEL INTERACTIONS
+   --------------------------------------------------------------------- */
+el.difficultyRow.querySelectorAll('.pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    el.difficultyRow.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.difficulty = btn.dataset.diff;
+  });
+});
+
+el.roundsRow.querySelectorAll('.pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    el.roundsRow.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.totalRounds = parseInt(btn.dataset.rounds, 10);
+  });
+});
+
+el.startMatchBtn.addEventListener('click', () => {
+  sfx.click();
+  startMatch();
+});
+
+/* ---------------------------------------------------------------------
+   7. MATCH LIFECYCLE
+   --------------------------------------------------------------------- */
+function startMatch(){
+  state.roundsNeededToWin = Math.ceil(state.totalRounds / 2);
+  state.roundNumber = 0;
+  state.playerWins = 0;
+  state.playerLosses = 0;
+  state.draws = 0;
+  state.currentStreak = 0;
+  state.playerMoveHistory = [];
+  state.roundHistory = [];
+  state.matchActive = true;
+
+  el.setupPanel.classList.add('hidden');
+  el.matchPanel.classList.remove('hidden');
+
+  resetArenaVisuals();
+  updateScoreboard();
+  beginNextRound();
+}
+
+function beginNextRound(){
+  state.roundNumber++;
+  state.roundInProgress = false;
+  el.countdownTag.textContent = '';
+  el.resultBannerWrap.innerHTML = '';
+  el.nextRoundBtn.classList.add('hidden');
+  resetArenaVisuals();
+  updateScoreboard();
+  setMoveButtonsEnabled(true);
+}
+
+function resetArenaVisuals(){
+  el.playerIcon.textContent = '❔';
+  el.computerIcon.textContent = '❔';
+  el.playerBox.className = 'combatant player';
+  el.computerBox.className = 'combatant';
+}
+
+function setMoveButtonsEnabled(enabled){
+  el.moveButtons.forEach(btn => btn.disabled = !enabled);
+}
+
+function updateScoreboard(){
+  el.roundTag.textContent = `ROUND ${Math.min(state.roundNumber, state.totalRounds)} / ${state.totalRounds}`;
+  el.pWins.textContent = state.playerWins;
+  el.pLosses.textContent = state.playerLosses;
+  el.pDraws.textContent = state.draws;
+  el.curStreak.textContent = state.currentStreak;
+  el.bestStreakLive.textContent = Math.max(persistent.longestStreak, state.currentStreak);
+}
+
+/* ---------------------------------------------------------------------
+   8. PLAYER MOVE -> COUNTDOWN -> REVEAL
+   --------------------------------------------------------------------- */
+el.moveButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(state.roundInProgress) return;
+    state.roundInProgress = true;
+    sfx.click();
+    setMoveButtonsEnabled(false);
+    const playerMove = btn.dataset.move;
+    runCountdown(playerMove);
+  });
+});
+
+function runCountdown(playerMove){
+  const steps = ['Rock...', 'Paper...', 'Scissors...', 'SHOOT!'];
+  let i = 0;
+
+  el.playerBox.classList.add('shaking');
+  el.computerBox.classList.add('shaking');
+  el.playerIcon.textContent = '✊';
+  el.computerIcon.textContent = '✊';
+
+  function step(){
+    if(i < steps.length){
+      el.countdownTag.textContent = steps[i];
+      el.countdownTag.classList.remove('pop');
+      void el.countdownTag.offsetWidth; // restart animation
+      el.countdownTag.classList.add('pop');
+      if(i === steps.length - 1){
+        sfx.shoot();
+      }else{
+        sfx.countdownTick();
+      }
+      i++;
+      setTimeout(step, 500);
+    }else{
+      resolveRound(playerMove);
+    }
+  }
+  step();
+}
+
+function resolveRound(playerMove){
+  el.playerBox.classList.remove('shaking');
+  el.computerBox.classList.remove('shaking');
+
+  const computerMove = getComputerMove();
+  const result = judgeRound(playerMove, computerMove); // 'win' | 'lose' | 'draw'
+
+  el.playerIcon.textContent = MOVE_ICON[playerMove];
+  el.computerIcon.textContent = MOVE_ICON[computerMove];
+
+  el.playerBox.classList.add(result === 'win' ? 'reveal-win' : result === 'lose' ? 'reveal-lose' : 'reveal-draw');
+  el.computerBox.classList.add(result === 'lose' ? 'reveal-win' : result === 'win' ? 'reveal-lose' : 'reveal-draw');
+
+  applyRoundResult(result);
+  state.playerMoveHistory.push(playerMove);
+  state.roundHistory.push({ round: state.roundNumber, player: playerMove, computer: computerMove, result });
+
+  showResultBanner(result);
+  triggerFlash(result);
+  if(result === 'win') spawnConfetti();
+
+  updateScoreboard();
+
+  const matchDecided = state.playerWins >= state.roundsNeededToWin || state.playerLosses >= state.roundsNeededToWin;
+  const roundsExhausted = state.roundNumber >= state.totalRounds;
+
+  if(matchDecided || roundsExhausted){
+    setTimeout(() => endMatch(), 1100);
+  }else{
+    el.nextRoundBtn.classList.remove('hidden');
+  }
+}
+
+el.nextRoundBtn.addEventListener('click', () => {
+  sfx.click();
+  beginNextRound();
+});
+
+function applyRoundResult(result){
+  if(result === 'win'){
+    state.playerWins++;
+    state.currentStreak++;
+    if(state.currentStreak > persistent.longestStreak){
+      persistent.longestStreak = state.currentStreak;
+      savePersistentStats();
+    }
+  }else if(result === 'lose'){
+    state.playerLosses++;
+    state.currentStreak = 0;
+  }else{
+    state.draws++;
+    // a draw does not break a win streak by convention here — only a loss does
+  }
+}
+
+function showResultBanner(result){
+  const label = result === 'win' ? '🎉 YOU WIN THIS ROUND!' : result === 'lose' ? '💥 YOU LOSE THIS ROUND' : '⚖ DRAW!';
+  el.resultBannerWrap.innerHTML = `<div class="result-banner ${result}">${label}</div>`;
+  if(result === 'win') sfx.win();
+  else if(result === 'lose') sfx.lose();
+  else sfx.draw();
+}
+
+function triggerFlash(result){
+  el.flashLayer.className = `flash-layer ${result} go`;
+  setTimeout(() => { el.flashLayer.className = 'flash-layer'; }, 520);
+}
+
+function spawnConfetti(){
+  const colors = ['#ff2e93', '#00fff5', '#ffe700', '#b026ff', '#39ff88'];
+  for(let i = 0; i < 26; i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (1.4 + Math.random() * 1.2) + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 2800);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   9. JUDGING
+   --------------------------------------------------------------------- */
+function judgeRound(playerMove, computerMove){
+  if(playerMove === computerMove) return 'draw';
+  return BEATS[playerMove] === computerMove ? 'win' : 'lose';
+}
+
+/* ---------------------------------------------------------------------
+   10. COMPUTER AI BY DIFFICULTY
+   --------------------------------------------------------------------- */
+function getComputerMove(){
+  if(state.difficulty === 'easy') return randomMove();
+  if(state.difficulty === 'medium') return mediumMove();
+  return hardMove();
+}
+
+function randomMove(){
+  return MOVES[Math.floor(Math.random() * MOVES.length)];
+}
+
+// Medium: mostly random, but 35% of the time directly counters the player's LAST move
+function mediumMove(){
+  const history = state.playerMoveHistory;
+  if(history.length > 0 && Math.random() < 0.35){
+    const lastPlayerMove = history[history.length - 1];
+    return COUNTERS[lastPlayerMove];
+  }
+  return randomMove();
+}
+
+// Hard: look at the player's recent moves (last 5), find their most frequent pick,
+// and counter it most of the time — with some randomness so it isn't fully predictable.
+function hardMove(){
+  const history = state.playerMoveHistory;
+  if(history.length === 0) return randomMove();
+
+  const recent = history.slice(-5);
+  const freq = { rock: 0, paper: 0, scissors: 0 };
+  recent.forEach(m => freq[m]++);
+
+  let mostFrequent = recent[0];
+  MOVES.forEach(m => { if(freq[m] > freq[mostFrequent]) mostFrequent = m; });
+
+  // 75% of the time, play the move that beats the player's favorite recent move
+  if(Math.random() < 0.75){
+    return COUNTERS[mostFrequent];
+  }
+  return randomMove();
+}
+
+/* ---------------------------------------------------------------------
+   11. MATCH END
+   --------------------------------------------------------------------- */
+function endMatch(){
+  state.matchActive = false;
+  const playerWonMatch = state.playerWins > state.playerLosses;
+
+  persistent.totalMatches++;
+  if(playerWonMatch) persistent.totalMatchWins++;
+  savePersistentStats();
+
+  el.modalTitle.textContent = playerWonMatch ? '🏆 YOU WIN THE MATCH!' : (state.playerWins === state.playerLosses ? '🤝 MATCH TIED' : '💀 COMPUTER WINS');
+  el.modalScoreLine.textContent = `Final score — Wins: ${state.playerWins}  Losses: ${state.playerLosses}  Draws: ${state.draws}`;
+  el.matchModal.classList.remove('hidden');
+
+  if(playerWonMatch) sfx.matchWin(); else sfx.matchLose();
+
+  renderHistory();
+}
+
+el.playAgainBtn.addEventListener('click', () => {
+  sfx.click();
+  el.matchModal.classList.add('hidden');
+  startMatch();
+});
+
+el.changeSettingsBtn.addEventListener('click', () => {
+  sfx.click();
+  el.matchModal.classList.add('hidden');
+  el.matchPanel.classList.add('hidden');
+  el.setupPanel.classList.remove('hidden');
+});
+
+/* ---------------------------------------------------------------------
+   12. STATS TAB
+   --------------------------------------------------------------------- */
+function renderStats(){
+  el.statMatches.textContent = persistent.totalMatches;
+  el.statMatchWins.textContent = persistent.totalMatchWins;
+  const rate = persistent.totalMatches > 0 ? Math.round((persistent.totalMatchWins / persistent.totalMatches) * 100) : 0;
+  el.statWinRate.textContent = rate + '%';
+  el.statBestStreak.textContent = persistent.longestStreak;
+}
+
+el.resetStatsBtn.addEventListener('click', () => {
+  sfx.click();
+  el.confirmModal.classList.remove('hidden');
+});
+
+el.confirmResetNo.addEventListener('click', () => {
+  sfx.click();
+  el.confirmModal.classList.add('hidden');
+});
+
+el.confirmResetYes.addEventListener('click', () => {
+  sfx.click();
+  persistent = { totalMatches: 0, totalMatchWins: 0, longestStreak: 0 };
+  savePersistentStats();
+  el.confirmModal.classList.add('hidden');
+  renderStats();
+});
+
+/* ---------------------------------------------------------------------
+   13. HISTORY TAB
+   --------------------------------------------------------------------- */
+function renderHistory(){
+  if(state.roundHistory.length === 0){
+    el.historyList.innerHTML = '<li class="empty-note" style="border:none;">No rounds played yet this session. Start a match!</li>';
+    return;
+  }
+  el.historyList.innerHTML = state.roundHistory
+    .slice()
+    .reverse()
+    .map(r => `
+      <li class="${r.result}">
+        <span class="h-round">Round ${r.round}</span>
+        <span class="h-moves">${MOVE_ICON[r.player]} You &nbsp;vs&nbsp; ${MOVE_ICON[r.computer]} CPU</span>
+        <span class="h-result ${r.result}">${r.result.toUpperCase()}</span>
+      </li>
+    `).join('');
+}
+
+/* ---------------------------------------------------------------------
+   14. INIT
+   --------------------------------------------------------------------- */
+renderStats();
+renderHistory();
+</script>
+</body>
+</html>
